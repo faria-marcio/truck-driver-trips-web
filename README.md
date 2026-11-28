@@ -98,6 +98,20 @@ App routes:
 - `/dashboard` -> protected trip dashboard
 - `/admin/trucks` -> admin-only truck and assignment management
 
+## Deploying to Vercel
+
+1. Push this repository to GitHub and import it from **New Project** in Vercel.
+2. Select **Next.js** as the framework and deploy.
+3. Add these Production environment variables in the Vercel project:
+   - `NEXT_PUBLIC_API_URL` - public HTTPS URL of the deployed .NET API
+   - `API_URL` - the same API URL for server-side requests
+   - `NEXTAUTH_URL` - the deployed Vercel URL
+   - `NEXTAUTH_SECRET` - a long, random secret
+4. Configure the API's CORS policy to allow the Vercel URL.
+5. Redeploy after saving the environment variables.
+
+The API must be deployed separately and cannot use `localhost` or a private development URL.
+
 ## Validation commands
 
 ```bash
