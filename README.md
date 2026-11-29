@@ -30,8 +30,25 @@ Required values:
 - `API_URL` - Optional server-only fallback when `NEXT_PUBLIC_API_URL` is unavailable (example: `https://localhost:7281`)
 - `NEXTAUTH_URL` - Frontend URL (example: `http://localhost:3000`)
 - `NEXTAUTH_SECRET` - Random long secret used by NextAuth JWT encryption/signing
+- `NEXT_PUBLIC_AUTH_MODE` - Set to `local` for Aspire local development
+- `NEXT_PUBLIC_LOCAL_AUTH` - Set to `true` to enable the API's local register/login flow
 
 The API client removes trailing slashes from the configured base URL before making requests.
+
+## Aspire local development
+
+The backend AppHost injects `NEXT_PUBLIC_API_URL`, `API_URL`, `NEXTAUTH_URL`, and
+`NEXTAUTH_SECRET` when it starts this frontend. It also enables local authentication:
+
+```text
+NEXT_PUBLIC_AUTH_MODE=local
+NEXT_PUBLIC_LOCAL_AUTH=true
+```
+
+In this mode, registration and login call the API's `/api/auth/register` and
+`/api/auth/login` endpoints. The API issues the JWT used for protected requests and
+persists users, trucks, and trips in DynamoDB Local. No Cognito resources are required
+for the local stack.
 
 ## Expected .NET API endpoints
 
@@ -53,6 +70,7 @@ This frontend expects these authenticated/unauthenticated endpoints:
   - Expected response: `Trip` or `{ "success": true, "data": Trip }`
 - `PUT /api/trips/{id}`
   - Requires an `Authorization` header and accepts the same request body as `POST /api/trips`.
+  - Returns `409 Conflict` if the trip was changed concurrently; reload the trip before retrying.
 - `DELETE /api/trips/{id}`
   - Requires an `Authorization` header and returns a successful empty response.
 - `GET /api/trips/summary`
